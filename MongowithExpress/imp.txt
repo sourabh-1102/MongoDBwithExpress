@@ -1,0 +1,282 @@
+common mistake: we do not start mongodb in terminal so 
+    1. start your mongodb in terminal -- net start mongodb
+                                      -- mongosh
+    2. verify by running mongo shell (mongosh) if is it running or not.
+    3.now go for connection.. in index.js
+
+
+
+#schema
+        it defines the shape of the documents within that collection.
+        - overall structure , tables, columns, constraints, datatype etc 
+        
+       - const blogSchema = new Schema(
+            {
+            title: String, // String is shorthand for {type: String}
+            author: String,
+            body: String,
+            comments: [{ body: String, date: Date }],
+            date: { type: Date, default: Date.now },
+            hidden: Boolean,
+            meta: {
+                votes: Number,
+                favs: Number
+                }
+            }
+        );
+
+
+# MOdels: - model in mongooss is a class with which we construct documents.
+            - const User (// same name) = mongoose.model("user" // this name should be same as the model name   ,userSchema);
+
+- when you run this this will create a new collection in your database
+
+
+        ## here is the overall  code const mongoose = require('mongoose');
+main()
+.then(()=>{
+    console.log("connection successful!")
+})
+
+.catch(err =>{
+    console.log(err)
+});
+async function main(){
+    await mongoose.connect('mongodb://127.0.0.1:27017/test');
+}
+
+
+
+//schema
+
+const userSchema = new mongoose.Schema({
+    name:String,
+    email:String,
+    age:Number,
+})
+
+const User = mongoose.model("User",userSchema)
+
+
+ 
+## MONGOOSE 
+
+
+# insert one
+ - create a object of user and add to the db by command like - user1.save() and follows for the user 2 and so on...
+     when you run this file again you will notice that the connection is satblished but the user is not showing in the db(to check user search in the database or in cmd.. mongoshell)
+ - but by this the memory for that object is created to check this you can check by this
+            1.go to node by (node)
+            2. load index.js to check (.load index.js)
+            3. now see 2 things one is for the user it'll return a actual user and it also adds an id for it and this is created by mongoose.
+  - to save this in mongodb use 
+            - object_name.save()  --  this saves the user in mongodb 
+                                    -- this (.save()) returns a promise as it is an async function.
+
+
+# insert Multiple
+     Generally we will use insert one as the api calls single data at a time 
+    but for rare cases we see this
+
+
+# Mongoose uses Operation Buffering
+        :- mongoose lers you start using uour models immediately, without waitinf for mongoose to esatablish a connection to mongo db 
+        
+
+# MOdel QUERIES   (https://mongoosejs.com/docs/api/model.html#Model.findById()) 
+        :- to perform Curn operations we have queries like 
+        1. .find()  -- to find single element from the db 
+                    
+                        User.find({_id:"690de8fae36d0d077c096d10" })
+                        .then((result)=>{
+                            console.log(result[0]);
+                        })
+                        .catch((err)=>{
+                            console.log(err);
+                        });
+
+
+        # FIND BY I      User.findByID({"690de8fae36d0d077c096d10" })
+                        .then((result)=>{
+                            console.log(result[0]);
+                        })
+                        .catch((err)=>{
+                            console.log(err);
+                        });
+#Update
+        # Update, findOneAndUpdate, findByIdAndUpdate
+               // UPDATE
+                User.updateOne({name:"Tony"},{age:38})
+                .then((result)=>{
+                    console.log(result);
+                }
+                ).catch((err)=>{
+                    console.log(err);
+                })
+
+                findOneAndUpdate
+                User.findOneAndUpdate({ name: "Tony" }, { age: 23 })
+                .then((result) => {
+                    console.log(result);
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+
+
+                User.findByIdAndUpdate("690dec2022ebf342fadf8585", { age: 23 })
+                .then((result) => {
+                    console.log(result);
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+
+# DELETE 
+                    // DELETE
+                User.deleteOne({name:"Tony"}).then((result)=>{
+                    console.log(result);
+                })
+                .catch((err)=>{
+                    console.log(err);
+                })
+                
+                User.findByIdAndDelete("690de98bc9e819c5763ea782").then((result)=>{
+                    console.log(result);
+                })
+                .catch((err)=>{
+                    console.log(err);
+                })
+
+                User.findOneAndDelete({name:" Adam"}).then((rsl)=>{
+                    console.log(rsl);
+                }).catch((err)=>{
+                    console.log(err);
+                })
+
+
+#Schema Validation:- setting rules/limits on the schema 
+            -lets take an example of a new database for amazon website 
+    
+    # Schema type options:-
+            const Book = mongoose.model("Book",bookSchema);
+
+            let book1 = new Book ({
+                title:"Mathematics",
+                author:"RD SHARMA",
+                price:800,
+            })
+
+            // book1.save().then(res=>{
+            //     console.log(res);
+            // }).catch(err =>{
+            //     console.log(err);
+            // });
+
+            let book2 = new Book ({
+                title:"how to kill a mockingbird",
+                author:"Harper lee",
+                price:200,
+            })
+
+            // book2.save().then(res=>{
+            //     console.log(res);
+            // }).catch(err =>{
+            //     console.log(err);
+            // });
+
+
+            let book3 = new Book ({
+                title:"Happy happy",
+                author:"samsung",
+                price:200,
+
+            })
+
+            // book3.save().then(res=>{
+            //     console.log(res);
+            // }).catch(err =>{
+            //     console.log(err);
+            // });
+
+
+            let book4 = new Book ({
+                title:"marvel Comics",
+                author:"Marvel",
+                price:1800,
+                
+
+            })
+
+            // book4.save().then(res=>{
+            //     console.log(res);
+            // }).catch(err =>{
+            //     console.log(err);
+            // });
+
+
+            let book5 = new Book ({
+                title:"WD",
+                author:"EB",
+                price:1600,
+                category: "frictional",
+
+
+            })
+
+            // book5.save().then(res=>{
+            //     console.log(res);
+            // }).catch(err =>{
+            //     console.log(err);
+            // });
+
+
+            let book6 = new Book ({
+                title:"xman",
+                author:"dc",
+                price:1800,
+                category: "frictional",
+                genre:["comic","comedy","Romantic"]
+
+            })
+
+            // book6.save().then(res=>{
+            //     console.log(res);
+            // }).catch(err =>{
+            //     console.log(err);
+            // });
+
+
+
+
+
+
+
+
+    - the rules that we have defined will only work at the time of insertion only,
+    to make working them on the time of updation we have to do this:
+    ` {runValidators:true} 
+    Book.findByIdAndUpdate("69114884abc16d18d6fd2221",{price:-500}, {runValidators:true}).then(result=>{
+        console.log(result);
+    }).catch(err=>{
+        console.log(err);
+    })
+
+
+# validator on price Book.findByIdAndUpdate("69114884abc16d18d6fd2221",
+     { price: -100 }, 
+     {runValidators:true}
+   
+    ).then((result) => {
+    console.log(result);
+  })
+  .catch((err) => {
+    console.log(err.errors.price.message);
+  });
+
+we can use custom errors, we can create it like this  price: { 
+    type: Number,
+    min: 1,
+  },
+
+  and use like above .. in {err.errors.price.message}
